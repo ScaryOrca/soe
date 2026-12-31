@@ -355,10 +355,11 @@ impl Editor {
                 let next = end.line + 1;
                 out.push(Selection::new(start, Pos::new(next, doc.line_len(next))));
             } else {
-                let line = s.head.line;
+                // Expand the whole existing selection to line bounds rather
+                // than discarding everything outside the cursor's line.
                 out.push(Selection::new(
-                    Pos::new(line, 0),
-                    Pos::new(line, doc.line_len(line)),
+                    Pos::new(start.line, 0),
+                    Pos::new(end.line, doc.line_len(end.line)),
                 ));
             }
         }

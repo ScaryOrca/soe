@@ -1742,6 +1742,29 @@ fn replace_with_newline_keeps_the_selection_on_all_replaced_characters() {
 }
 
 #[test]
+fn x_in_select_mode_expands_the_whole_selection_to_line_bounds() {
+    let mut app = app_with("one two\nthree four\nfive six\n");
+    app.buf_mut().set_cursor(Pos::new(0, 4));
+    send(&mut app, "vj");
+    assert_eq!(app.buf().primary_text(), "two\nthree");
+    app.handle_key(k('x'));
+    assert_eq!(app.buf().primary_text(), "one two\nthree four\n");
+    // Already linewise: x extends to the next line.
+    app.handle_key(k('x'));
+    assert_eq!(
+        app.buf().primary_text(),
+        "one two\nthree four\nfive six\n"
+    );
+
+    // A partial selection within one line expands to that line.
+    let mut app = app_with("alpha beta\ngamma\n");
+    app.buf_mut().set_cursor(Pos::new(0, 2));
+    send(&mut app, "vl");
+    app.handle_key(k('x'));
+    assert_eq!(app.buf().primary_text(), "alpha beta\n");
+}
+
+#[test]
 fn x_on_an_empty_line_selects_that_line_only_then_extends_on_repeat() {
     let mut app = app_with("a\n\nb\nc\n");
     send(&mut app, "ggj");
