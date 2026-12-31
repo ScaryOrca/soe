@@ -65,7 +65,7 @@ soe [OPTIONS] [FILE]...
 - UTF-8 files are supported; CRLF line endings are detected and preserved on save. Files containing invalid UTF-8 are rejected with an error.
 - While the interface is running, soe sets the terminal title to `soe` (via OSC 0), so terminal/tmux tabs show `soe` instead of the shell name.
 
-The palette is monochrome and intentional; there is no theme file or colour accent. It is structural rather than decorative syntax colour: selection, block cursor, current line, ruler and popups use different greys. The status line uses only `#000000` and `#ffffff`: a completely black background with white text (the mode is bold white on the same black background, with no badge block). Prompts and messages are transparent—no background fill, terminal-default foreground—with the usual inverted block cursor for prompt input; errors are bold rather than coloured. `soe` forces ANSI colour output on even when `NO_COLOR` is set, so those highlights remain visible on a light terminal.
+The palette is deliberately plain; there is no theme file or colour accent. Selection, block cursor, current line and popups use neutral greys, while the column-80 ruler is a faint red. The status line uses only `#000000` and `#ffffff`: a completely black background with white text (the mode is bold white on the same black background, with no badge block). Prompts and messages are transparent—no background fill, terminal-default foreground—with the usual inverted block cursor for prompt input; errors are bold rather than coloured. `soe` forces ANSI colour output on even when `NO_COLOR` is set, so those highlights remain visible on a light terminal.
 
 ## Modes
 

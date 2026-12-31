@@ -370,26 +370,30 @@ fn render_editor(buf: &mut Buffer, app: &Editor, area: Rect) {
         }
 
         // The ruler is drawn for every row, including rows past end of file.
+        // Selected text keeps its selection colours over the ruler stripe.
         if has_ruler {
             let x = area.x + ruler_x as u16;
             if let Some(cell) = buf.cell_mut((x, y)) {
-                let was_cursor = cell.bg == theme::CURSOR_BG || cell.bg == theme::RULER_CURSOR_BG;
-                let mut ruler_bg = theme::RULER_BG;
-                if was_cursor {
-                    ruler_bg = theme::RULER_CURSOR_BG;
+                if cell.bg != theme::SELECTION_BG {
+                    let was_cursor =
+                        cell.bg == theme::CURSOR_BG || cell.bg == theme::RULER_CURSOR_BG;
+                    let mut ruler_bg = theme::RULER_BG;
+                    if was_cursor {
+                        ruler_bg = theme::RULER_CURSOR_BG;
+                    }
+                    // The ruler is just a block (background highlight) in the
+                    // 80th column: leave whatever glyph is there alone—a space on
+                    // blank cells, or the real character when text reaches it.
+                    cell.set_style(
+                        Style::default()
+                            .fg(if was_cursor {
+                                theme::CURSOR_FG
+                            } else {
+                                theme::RULER_FG
+                            })
+                            .bg(ruler_bg),
+                    );
                 }
-                // The ruler is just a block (background highlight) in the
-                // 80th column: leave whatever glyph is there alone—a space on
-                // blank cells, or the real character when text reaches it.
-                cell.set_style(
-                    Style::default()
-                        .fg(if was_cursor {
-                            theme::CURSOR_FG
-                        } else {
-                            theme::RULER_FG
-                        })
-                        .bg(ruler_bg),
-                );
             }
         }
 
@@ -440,7 +444,8 @@ fn draw_char_cell(
 ) {
     // The ruler is a background block through real text; the character itself
     // stays readable. It never draws a bar glyph of its own.
-    let on_ruler = has_ruler && width == 1 && sx == ruler_x;
+    let on_ruler =
+        has_ruler && width == 1 && sx == ruler_x && style.bg != Some(theme::SELECTION_BG);
     if on_ruler {
         let is_cursor = style.bg == Some(theme::CURSOR_BG);
         let ruler_style = Style::default()
@@ -476,7 +481,7 @@ fn draw_ruler_aware(
     ruler_x: usize,
     sx: usize,
 ) {
-    if has_ruler && sx == ruler_x {
+    if has_ruler && sx == ruler_x && style.bg != Some(theme::SELECTION_BG) {
         let is_cursor = style.bg == Some(theme::CURSOR_BG);
         let ruler_style = Style::default()
             .fg(if is_cursor {
