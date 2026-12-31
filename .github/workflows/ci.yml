@@ -14,7 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        # v6.0.3+ detects SHA-256 repositories; v4 initializes SHA-1 and cannot
+        # fetch this repository's 64-character commit IDs.
+        uses: actions/checkout@v7
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
