@@ -1,10 +1,10 @@
-//! The single, deliberately small monochrome light palette used by soe.
+//! The single, deliberately small light palette used by soe.
 //!
 //! There is no syntax highlighting and no theme engine: text is drawn in the
 //! terminal's own foreground colour on its (light) background, and editor
-//! structure (selection, cursor, current line, ruler, popups) uses neutral
-//! greys. The status line uses pure black and white only, and the
-//! prompt/message row is transparent (terminal default) with no hue anywhere.
+//! structure (selection, cursor, current line, popups) uses neutral greys.
+//! The column-80 ruler is a faint red. The status line uses pure black and
+//! white only, and the prompt/message row is transparent (terminal default).
 
 use crate::screen::{Color, Modifier, Style};
 
@@ -19,9 +19,9 @@ pub const SELECTION_BG: Color = Color::Rgb(202, 202, 202);
 pub const SELECTION_FG: Color = Color::Rgb(18, 18, 18);
 pub const CURSOR_BG: Color = Color::Rgb(32, 32, 32);
 pub const CURSOR_FG: Color = Color::Rgb(250, 250, 250);
-pub const RULER_BG: Color = Color::Rgb(214, 214, 214);
-pub const RULER_FG: Color = Color::Rgb(108, 108, 108);
-pub const RULER_CURSOR_BG: Color = Color::Rgb(54, 54, 54);
+pub const RULER_BG: Color = Color::Rgb(255, 222, 222);
+pub const RULER_FG: Color = Color::Rgb(145, 85, 85);
+pub const RULER_CURSOR_BG: Color = Color::Rgb(155, 70, 70);
 
 // Bottom bar: status line, prompts and messages are pure black and white only.
 pub const STATUS_BG: Color = Color::Rgb(0, 0, 0);

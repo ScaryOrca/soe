@@ -125,6 +125,26 @@ fn ruler_is_at_column_eighty_on_every_editor_row() {
 }
 
 #[test]
+fn selected_text_overrides_the_ruler_colours() {
+    let line = "a".repeat(100);
+    let mut app = app_with(&line, 100, 12);
+    // Select a span that crosses column 80 while keeping the cursor elsewhere.
+    app.buf_mut().selections = vec![soe::buffer::Selection::new(
+        Pos::new(0, 85),
+        Pos::new(0, 70),
+    )];
+    app.buf_mut().primary = 0;
+    let buf = draw(&mut app, 100, 12);
+    let selected = cell(&buf, 79, 0);
+    assert_eq!(selected.symbol(), "a");
+    assert_eq!(selected.bg, theme::SELECTION_BG);
+    assert_eq!(selected.fg, theme::SELECTION_FG);
+    // The ruler still paints unselected rows.
+    assert_eq!(cell(&buf, 79, 1).bg, theme::RULER_BG);
+    assert_eq!(cell(&buf, 79, 1).fg, theme::RULER_FG);
+}
+
+#[test]
 fn ruler_is_hidden_when_the_terminal_is_narrower_than_column_eighty() {
     let mut app = app_with("line\n", 79, 10);
     let buf = draw(&mut app, 79, 10);
