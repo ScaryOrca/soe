@@ -86,7 +86,7 @@ Pending keys such as `f<char>`, `s<char>`, `"a`, or `m s (` show a `FIND`, `MATC
 
 In Normal and Select modes the cursor is drawn as a solid block cell (near-black in the light theme). In Insert mode the cell is left untouched and the terminal's own cursor is shown as a steady thin **beam** at the insertion point (via the `DECSCUSR` steady-bar shape). When several cursors are active in Insert mode, the primary one is the beam and the secondary ones remain visible as block cells.
 
-Selections are **inclusive and cursor-first** as in Helix: `w` selects a word (and its trailing whitespace), `x` selects the current line, and repeating `x` extends the line selection downward. Using `x` on the last line, or moving at the end of a line, can place the cursor on the end-of-line position; the cursor (block, or beam in Insert mode) is drawn after the last character there.
+Selections are **inclusive and cursor-first** as in Helix: `w` selects a word (and its trailing whitespace), `x` selects the current line (or expands an existing selection to whole lines), and repeating `x` extends the line selection downward. Using `x` on the last line, or moving at the end of a line, can place the cursor on the end-of-line position; the cursor (block, or beam in Insert mode) is drawn after the last character there.
 
 ## Normal mode keymap
 
