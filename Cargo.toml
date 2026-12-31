@@ -1,0 +1,16 @@
+[package]
+name = "soe"
+version = "0.1.0"
+edition = "2021"
+description = "soe (ScaryOrca's Editor) - a Helix-keybinding modal terminal editor"
+license = "MIT"
+
+[dependencies]
+crossterm = "0.28.1"
+regex = "1.11"
+unicode-width = "0.2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

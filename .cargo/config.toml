@@ -1,0 +1,4 @@
+[alias]
+# Build a fully static Linux binary. Requires the Rust target once:
+#   rustup target add x86_64-unknown-linux-musl
+musl = "build --release --target x86_64-unknown-linux-musl"
