@@ -8,8 +8,9 @@
 
 use crate::screen::{Color, Modifier, Style};
 
-/// The vertical ruler is drawn at this one-based column. With no gutter this is
-/// also the zero-based screen x coordinate `RULER_COLUMN - 1`.
+/// The vertical ruler marks this one-based display column of the document
+/// text (zero-based column `RULER_COLUMN - 1`). It scrolls horizontally with
+/// the text rather than staying pinned to a screen column.
 pub const RULER_COLUMN: usize = 80;
 
 // Editor surface (neutral greys on a light terminal)
