@@ -1,18 +1,7 @@
-# soe (ScaryOrca's Editor)
+# soe
 
-A modal terminal text editor written in Rust with Helix-style keybindings. It is deliberately plain: **no line numbers, no syntax highlighting, no gutter**. What you do get is a quiet current-line highlight, a selection/cursor-first modal editing model, and a vertical **ruler at column 80**.
-
-soe uses a **monochrome light theme**: plain text keeps the terminal's own foreground colour on its light background. The current line, selection, cursor, ruler and popups use neutral greys, while the **status line and mode label are completely black with white text only**. The mode is white bold text directly on the black status bar—there is no separate badge block. The **prompt/message row is transparent**, using the terminal's own background and foreground, with the editor's inverted block cursor only for the prompt cursor. No hue is used anywhere in the interface. The **cursor is a solid near-black block in Normal/Select mode and a thin beam in Insert mode**.
-
-```
-The quick brown fox jumps over the lazy dog.                                   █
-Second line with some words.                                                   █
-Third line.                                                                    █
-                                                                               █
- NORMAL  notes.txt                                                1:1  1 sel  spaces:4  unix  utf-8
-```
-
-The ruler is the 80th screen column (zero-based x = 79), drawn on every editor row. It is just a neutral-grey **block** (background highlight) in that column: blank cells show the block itself, and when text reaches column 80 the character stays readable on the same highlight. No vertical bar glyph is drawn through it. It stays fixed while scrolling horizontally and is hidden only when the terminal is narrower than 80 columns. The current line (the primary cursor's line) is highlighted across the full editor width. The bottom row is reserved for prompts, messages and errors only, drawn transparently over the terminal background—there is no persistent keybinding guide. Contextual popups still appear for Goto, Space, Window and Match while those modes are waiting for a key.
+**soe** (ScaryOrca's editor) is a basic text editor with keybindings similar to
+Helix. There aren't many features or customization options.
 
 ## Build and run
 
@@ -336,50 +325,6 @@ Other deliberate simplifications relative to Helix:
 - Bracket matching is lexical and angle brackets are treated as pairs, so `mm` can be fooled by comparison operators in plain text.
 - Tilde/`~` filler is not drawn past end of file; rows below the file are simply blank (with the ruler).
 
-## Design and source layout
-
-```
-src/
-  main.rs      CLI parsing, raw terminal setup, title, event loop, OSC 52 emission
-  lib.rs       crate exports
-  document.rs  line storage, positions, flat character offsets, exact saves
-  buffer.rs    selections, normalization, undo history, insert transactions
-  motions.rs   pure cursor motions, visual columns, word motions, brackets, objects
-  editor/
-    mod.rs        Editor state, modes, core accessors, dispatch, shared helpers
-    files.rs      file/buffer lifecycle, saves, jumplist, registers
-    edit_ops.rs   yank/delete/change/paste, insert sessions and insert-mode editing
-    transforms.rs motions/selection glue, case, indent, comments, increment, surrounds
-    search.rs     regex search/selection prompts and go-to-word labels
-    commands.rs   ex-command execution, prompt input/history/completion, picker glue
-    keys/
-      mod.rs
-      normal.rs       Normal/Select key handling
-      insert.rs       Insert key handling
-      prompts.rs      Picker, prompt, and pending-key handling
-      minor_modes.rs  Goto, Space, Window, Match, View, unimpaired handling
-  picker.rs    fuzzy matching and file/buffer/changed-file pickers
-  screen.rs    tiny cell-buffer/style/frame types shared by the renderer and main
-  render.rs    cell-by-cell drawing: editor rows, ruler, status, prompts, popups, pickers
-  theme.rs     the single fixed monochrome palette and RULER_COLUMN = 80
-.cargo/
-  config.toml  the `cargo musl` convenience alias for static builds
-tests/
-  editor.rs    56 keybinding/editing/command tests driven without a terminal
-  render.rs    19 rendering tests using the built-in cell buffer (ruler, highlight, popups)
-  fuzz.rs      2 deterministic randomized tests (arbitrary key sequences + render at
-               random sizes; undo/redo round-trips for random edit sequences)
-```
-
-Some implementation notes:
-
-- `Document` keeps lines without terminators, detects LF/CRLF, and converts positions/offsets as needed. Lines live in persistent, shared storage (`Arc<Vec<Arc<str>>>`): cloning a snapshot only bumps the outer `Arc` (O(1)), undo/redo restores share the table in O(1), and edits copy the pointer table once with copy-on-write while every untouched line string stays shared with older snapshots. Ordinary single-line insertion and deletion edit only the affected lines directly, and ASCII lines take a byte-length fast path. Multi-cursor/range operations still use flat character offsets where that keeps them simple and exact, and a randomized differential test checks the line-based edits against a flat-character reference. The ruler/highlight code never asks for a gutter.
-- Saving is atomic on Unix: the text is written and synced to a uniquely named temporary file in the same directory, existing permissions are copied, and the file is renamed over the destination (followed by a best-effort directory sync). Temporary files replacing an existing file are created owner-only (0600) from the outset—before any bytes are written—so private file contents are never exposed through a more permissive temporary file; the original mode is applied only after the write completes. New destinations use mode 0666 so the kernel applies the normal process umask, matching the permissions the new file is meant to have. A failed write or crash leaves the previous file intact and removes the temporary file. Read-only regular files are rejected instead of bypassing their mode with a rename; devices/FIFOs are written in place.
-- `Buffer` stores an inclusive, directed `Selection { anchor, head }`; `head` is the cursor. Insert mode uses the same positions as insertion points between characters and at end-of-line. Overlapping selections are merged and the primary selection follows the same logical cursor. During a run of vertical motions (`j`/`k`, arrows, paging, `g j`/`g k`, Insert arrows, View paging) each selection remembers its desired display column; any other key clears the remembered columns.
-- Undo is snapshot-based per buffer, with snapshots sharing the persistent line table. Plain edits are atomic; an insert session (including `c` deletion + typing, or `o`/`O` + typing) is one undo step committed on Escape. Comparing snapshots first checks `Arc` pointer identity per line, so unchanged lines are skipped without string comparison. Saving marks history snapshots that match the saved text as unmodified, so undo/redo back to the saved state clears the `[+]` marker.
-- Rendering uses a small built-in cell buffer (`screen.rs`) and a direct ANSI writer in `main.rs`; `crossterm` is only used for raw-mode setup, terminal events and a few control sequences. The editor is drawn cell-by-cell so the current-line background can span the whole row and the column-80 ruler can be layered over text, selection and cursor styles on every row. Long lines and wide characters are handled with `unicode-width`; tabs expand to 4-column stops; combining marks are appended to the previous cell.
-- Normal/Select block cursors are drawn as styled cells. In Insert mode the primary cursor is instead the real terminal cursor positioned at the insertion point, with the terminal switched to its steady-bar shape by the front end; the cell under the beam is not painted, so the character stays readable. The message/bottom line is the last row (blank unless needed), the status line is above it, and pickers/panels float above the editor without disturbing the layout.
-
 ## Tests
 
 ```sh
@@ -388,7 +333,3 @@ cargo clippy --all-targets
 ```
 
 The test suite has 103 tests (26 unit, 56 editor behaviour, 2 randomized robustness, 19 rendering) covering insert/append/change undo grouping, `.` repeat, word/find/goto motions, inclusive selection deletion, linewise yank/paste, single- and multi-cursor typing/deletion/change/paste/replace/open-line positioning, vertical visual-column motion across tabs and wide glyphs, search and regex selection/splitting, register and clipboard-register use, changed-files picker status/path parsing, renderer ruler/current-line invariants, right-edge clipping, the insert-mode beam cursor position, the blank idle bottom row, picker filtering/query editing, atomic save/permission/CRLF handling, line-based edits checked against a flat-character reference, snapshot/line sharing, command completion and buffer switching. The two tests in `tests/fuzz.rs` drive arbitrary key sequences across all modes with random terminal sizes and verify that selections, documents and undo/redo snapshots stay consistent.
-
-## License
-
-MIT
