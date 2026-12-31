@@ -140,7 +140,7 @@ fn ruler_is_hidden_when_the_terminal_is_narrower_than_column_eighty() {
 }
 
 #[test]
-fn ruler_stays_fixed_while_scrolling_horizontally() {
+fn ruler_tracks_document_column_eighty_when_scrolling_horizontally() {
     let line: String = (0..150)
         .map(|i| char::from(b'a' + (i % 26) as u8))
         .collect();
@@ -154,17 +154,28 @@ fn ruler_stays_fixed_while_scrolling_horizontally() {
     app.handle_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
     let buf = draw(&mut app, 100, 10);
     assert!(app.buf().scroll_left > 0);
-    // The ruler is still at screen column 79, now over a later document column.
-    let ruler = cell(&buf, 79, 0);
+    let expected_screen_x = 79 - app.buf().scroll_left;
+    assert_eq!(app.ruler_screen_x(), Some(expected_screen_x));
+    // The ruler has moved left with the text and marks document column 80.
+    let ruler = cell(&buf, expected_screen_x as u16, 0);
     assert_eq!(ruler.bg, theme::RULER_BG);
-    let expected_doc_col = app.buf().scroll_left + 79;
-    assert_eq!(
-        ruler.symbol(),
-        line.chars().nth(expected_doc_col).unwrap().to_string()
-    );
+    assert_eq!(ruler.symbol(), line.chars().nth(79).unwrap().to_string());
+    assert_ne!(cell(&buf, 79, 0).bg, theme::RULER_BG);
     // The cursor near the right edge is visible.
     let cursor_x = 130 - app.buf().scroll_left;
     assert_eq!(cell(&buf, cursor_x as u16, 0).bg, theme::CURSOR_BG);
+
+    // Once column 80 scrolls off the left edge, the ruler is hidden.
+    let line = "x".repeat(200);
+    let mut app = app_with(&line, 60, 10);
+    app.handle_key(k('g'));
+    app.handle_key(k('l'));
+    let buf = draw(&mut app, 60, 10);
+    assert!(app.buf().scroll_left > 79);
+    assert!(!app.has_ruler());
+    for x in 0..60u16 {
+        assert_ne!(cell(&buf, x, 0).bg, theme::RULER_BG);
+    }
 }
 
 #[test]

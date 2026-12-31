@@ -184,8 +184,14 @@ fn render_editor(buf: &mut Buffer, app: &Editor, area: Rect) {
     let doc = &app.buf().doc;
     let scroll_top = app.buf().scroll_top;
     let scroll_left = app.buf().scroll_left;
-    let ruler_x = app.ruler_x();
-    let has_ruler = width > ruler_x;
+    // The ruler marks display column 80 of the text, so it scrolls with the
+    // document and disappears when that column is off screen.
+    let ruler_screen_x = app.ruler_x() as isize - scroll_left as isize;
+    let (has_ruler, ruler_x) = if ruler_screen_x >= 0 && (ruler_screen_x as usize) < width {
+        (true, ruler_screen_x as usize)
+    } else {
+        (false, 0)
+    };
     let primary = app.buf().primary();
     let primary_head = primary.head;
     let primary_line = primary_head.line;

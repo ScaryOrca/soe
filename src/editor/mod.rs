@@ -466,13 +466,19 @@ impl Editor {
         self.viewport_width = width.max(1);
     }
 
-    /// Column (zero based) of the ruler in the editor viewport.
+    /// Zero-based display column in the document marked by the ruler.
     pub fn ruler_x(&self) -> usize {
         RULER_COLUMN - 1
     }
 
+    /// Screen x of the ruler in the current viewport, if it is visible.
+    pub fn ruler_screen_x(&self) -> Option<usize> {
+        let x = self.ruler_x() as isize - self.buf().scroll_left as isize;
+        (x >= 0 && (x as usize) < self.viewport_width).then_some(x as usize)
+    }
+
     pub fn has_ruler(&self) -> bool {
-        self.viewport_width > self.ruler_x()
+        self.ruler_screen_x().is_some()
     }
 
     fn is_select(&self) -> bool {
